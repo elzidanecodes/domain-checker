@@ -9,7 +9,7 @@ class DomainConfigController extends Controller
 {
     public function index(): JsonResponse
     {
-        $path = storage_path('app/domain_config.json');
+        $path = storage_path('public/domain_config.json');
 
         if (!file_exists($path)) {
             return response()->json([

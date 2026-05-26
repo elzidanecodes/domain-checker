@@ -1,12 +1,4 @@
-/**
- * DomainResultCard — menampilkan 1 hasil pengecekan domain.
- *
- * Status yang possible:
- * - 'loading'     → sedang dicek (spinner + "pengecekan domain")
- * - 'available'   → tersedia (harga + tombol tambah ke keranjang)
- * - 'unavailable' → tidak tersedia (text merah)
- * - 'error'       → gagal cek (tombol cek ulang)
- */
+
 export default function DomainResultCard({ domain, status, price, gimmickPrice, onRecheck }) {
 
     // Format number ke Rupiah

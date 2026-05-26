@@ -4,18 +4,6 @@ import AppLayout from '../Layouts/AppLayout';
 import SearchBar from '../Components/SearchBar';
 import DomainResultList from '../Components/DomainResultList';
 
-/**
- * DomainSearch — Halaman utama pencarian domain.
- *
- * FLOW (sesuai flowchart requirement):
- * 1. User input domain (misal: "jagoanhosting.com")
- * 2. Parse → keyword: "jagoanhosting", extension: "com"
- * 3. Baca config → ambil semua extensions
- * 4. Generate list domain: keyword + setiap extension
- * 5. Spotlight extensions ditampilkan duluan
- * 6. Cek setiap domain secara async via WHOIS API
- * 7. Update state per domain saat response datang
- */
 export default function DomainSearch() {
     const [config, setConfig] = useState(null);
     const [extensions, setExtensions] = useState([]);
@@ -25,9 +13,6 @@ export default function DomainSearch() {
     const [isSearching, setIsSearching] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
 
-    // ========================================
-    // 1. FETCH CONFIG ON MOUNT
-    // ========================================
     useEffect(() => {
         fetchConfig();
     }, []);
@@ -63,8 +48,6 @@ export default function DomainSearch() {
         // Hapus www.
         cleaned = cleaned.replace(/^www\./, '');
 
-        // Coba pisahkan keyword dan extension
-        // Cek apakah input sudah ada extension yang dikenal
         let keyword = cleaned;
         let inputExt = null;
 
@@ -82,8 +65,6 @@ export default function DomainSearch() {
             }
         }
 
-        // Jika masih ada dot di keyword (misal user ketik tanpa extension yang dikenal),
-        // ambil sebelum dot pertama
         if (keyword.includes('.')) {
             keyword = keyword.split('.')[0];
         }
@@ -154,8 +135,6 @@ export default function DomainSearch() {
                 return 'error';
             }
 
-            // WHOIS API biasanya return available: true/false
-            // Sesuaikan dengan actual response structure
             if (data.available === true || data.data?.available === true) {
                 return 'available';
             } else if (data.available === false || data.data?.available === false) {

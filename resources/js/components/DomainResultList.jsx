@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import DomainResultCard from './DomainResultCard';
 
-/**
- * DomainResultList — render daftar hasil domain dengan pagination.
- *
- * Props:
- * - results: array of { domain, status, price, gimmickPrice }
- * - limit: jumlah domain per halaman (dari config SEARCH_DOMAIN_LIMIT_SHOW_DOMAIN)
- * - onRecheck: callback saat user klik "Cek Ulang"
- */
 export default function DomainResultList({ results, limit = 15, onRecheck }) {
     const [showAll, setShowAll] = useState(false);
 
