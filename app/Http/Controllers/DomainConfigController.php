@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Storage;
+use JsonException;
 
 class DomainConfigController extends Controller
 {
     public function index(): JsonResponse
     {
-        $path = storage_path('public/domain_config.json');
+        $path = storage_path('app/domain_config.json');
 
-        if (!file_exists($path)) {
+        if (! is_file($path)) {
             return response()->json([
                 'success' => false,
                 'code' => 404,
@@ -19,10 +19,35 @@ class DomainConfigController extends Controller
             ], 404);
         }
 
-        $content = file_get_contents($path);
-        $data = json_decode($content, true);
+        if (! is_readable($path)) {
+            return response()->json([
+                'success' => false,
+                'code' => 500,
+                'message' => 'Config file is not readable',
+            ], 500);
+        }
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        $content = file_get_contents($path);
+
+        if ($content === false) {
+            return response()->json([
+                'success' => false,
+                'code' => 500,
+                'message' => 'Failed to read config file',
+            ], 500);
+        }
+
+        try {
+            $data = json_decode($this->stripUtf8Bom($content), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return response()->json([
+                'success' => false,
+                'code' => 500,
+                'message' => 'Invalid config JSON',
+            ], 500);
+        }
+
+        if (! is_array($data)) {
             return response()->json([
                 'success' => false,
                 'code' => 500,
@@ -31,5 +56,10 @@ class DomainConfigController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    private function stripUtf8Bom(string $content): string
+    {
+        return strncmp($content, "\xEF\xBB\xBF", 3) === 0 ? substr($content, 3) : $content;
     }
 }
